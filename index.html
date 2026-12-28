@@ -136,7 +136,12 @@
 
                     <div class="playlist__search-bar">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="playlistSearch" placeholder="Tìm kiếm...">
+                        <input
+                            type="search"
+                            id="playlistSearch"
+                            aria-label="Tìm bài hát hoặc ca sĩ"
+                            placeholder="Tìm bài hát hoặc ca sĩ..."
+                        />
                     </div>
 
                     <div class="scroll-to-bottom" title="Cuộn xuống cuối">
@@ -147,6 +152,17 @@
                         <i class="fa-solid fa-xmark"></i>
                     </span>
                 </header>
+
+                <nav class="playlist__tabs" aria-label="Thư viện nhạc">
+                    <button class="playlist__tab active" type="button" data-view="songs">
+                        Bài hát
+                    </button>
+                    <button class="playlist__tab" type="button" data-view="albums">
+                        Album
+                    </button>
+                </nav>
+
+                <p class="album-status" role="status" aria-live="polite"></p>
 
                 <ul class="playlist__list">
                     <!-- <li class="playlist__item">
@@ -173,8 +189,57 @@
                     </span>
                 </li> -->
                 </ul>
+
+                <section class="playlist__albums" hidden aria-label="Album của tôi">
+                    <div class="playlist__albums-header">
+                        <button class="playlist__create-album" type="button">
+                            <i class="fa-solid fa-plus"></i>
+                            Tạo album
+                        </button>
+                    </div>
+                    <div class="playlist__album-list"></div>
+                </section>
             </div>
         </div>
+
+        <dialog class="album-dialog" id="albumDialog" aria-labelledby="albumDialogTitle">
+            <form class="album-form">
+                <div class="album-dialog__header">
+                    <h2 class="album-dialog__title" id="albumDialogTitle">
+                        Tạo album
+                    </h2>
+                    <button class="album-dialog__close" type="button" aria-label="Đóng">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <label class="album-form__label" for="albumName">Tên album</label>
+                <input
+                    class="album-form__input"
+                    id="albumName"
+                    name="albumName"
+                    type="text"
+                    maxlength="60"
+                    required
+                />
+                <label class="album-form__label" for="albumSongSearch">
+                    Chọn bài hát
+                </label>
+                <input
+                    class="album-form__input"
+                    id="albumSongSearch"
+                    type="search"
+                    placeholder="Tìm tên bài hát hoặc ca sĩ"
+                />
+                <p class="album-picker__count"></p>
+                <div class="album-picker__list"></div>
+                <p class="album-form__error" role="alert"></p>
+                <div class="album-form__actions">
+                    <button class="album-form__cancel" type="button">Hủy</button>
+                    <button class="album-form__save" type="submit">Lưu album</button>
+                </div>
+            </form>
+        </dialog>
+
         <script src="./app.js"></script>
     </body>
 </html>

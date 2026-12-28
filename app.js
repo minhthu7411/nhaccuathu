@@ -27,6 +27,7 @@ const volumeLow = $(".volume--low");
 const volumeMute = $(".volume--mute");
 
 const songPlayedList = new Set();
+const ALBUM_STORAGE_KEY = "nhaccuathu.albums.v1";
 
 const app = {
     currentIndex: 0,
@@ -38,6 +39,11 @@ const app = {
     isMute: false,
     isHoldProgressBar: false,
     isHoldVolumeBar: false,
+    albums: [],
+    viewAlbumId: null,
+    playbackAlbumId: null,
+    albumStorageMessage: "",
+    albumStorageBlocked: false,
 
     songs: [
         {
@@ -1451,6 +1457,36 @@ const app = {
             image: "./assets/img/ab67616d0000b273b2b035bd876b7ed9ffd63fa9.jpg",
         },
         {
+            name: "Anh Không Muốn Bất Công Với Em",
+            singer: "Ưng Hoàng Phúc ft. HAT",
+            path: "./assets/music/Anh Không Muốn Bất Công Với Em - Ưng Hoàng Phúc ft. HAT.mp3",
+            image: "./assets/img/anhkhongmuonabtcongvoicem.jpg",
+        },
+        {
+            name: "Lấy Chồng Sớm Làm Gì (Ballad Version)",
+            singer: "HuyR ft. Tuấn Cry",
+            path: "./assets/music/Lấy Chồng Sớm Làm Gì (Ballad Version) - HuyR ft. Tuấn Cry.mp3",
+            image: "./assets/img/9433410bd35dbe537d1c1dc83564f9bf.jpg",
+        },
+        {
+            name: "Mỗi Người Một Nơi",
+            singer: "Ưng Hoàng Phúc ft. Thu Thủy",
+            path: "./assets/music/Mỗi Người Một Nơi - Ưng Hoàng Phúc ft. Thu Thủy.mp3",
+            image: "./assets/img/981d64ae1b458692cb20ff6ad3045589.jpg",
+        },
+        {
+            name: "Tiếp Đất (prod. Vantacrow)",
+            singer: "Low G ft. Thắng - Rap Nhà Làm",
+            path: "./assets/music/Tiếp Đất (prod. Vantacrow) - Low G ft. Thắng - Rap Nhà Làm.mp3",
+            image: "./assets/img/tiepdat.jpg",
+        },
+        {
+            name: "Lovin' you",
+            singer: "東方神起",
+            path: "./assets/music/東方神起 - Lovin' you.mp3",
+            image: "./assets/img/lovingyou.jpg",
+        },
+        {
             name: "Mistletoe",
             singer: "Justin Bieber",
             path: "./assets/music/Justin Bieber - Mistletoe (Official Music Video).mp3",
@@ -1803,6 +1839,12 @@ const app = {
             singer: "Westlife",
             path: "./assets/music/Westlife - Nothing's Going to Change My Love For You (Audio).mp3",
             image: "./assets/img/ab67616d0000b273679cf37a6852e3e0f5f4084a.jpg",
+        },
+        {
+            name: "Ngọt x Đen - Một Thời Để Nhớ",
+            singer: "Ngọt x Đen",
+            path: "./assets/music/Ngọt x Đen - Một Thời Để Nhớ.mp3",
+            image: "./assets/img/ngotxdenmotthoidenho.jpg",
         },
         {
             name: "Uptown Girl",
@@ -2771,6 +2813,12 @@ const app = {
             image: "./assets/img/saigonoi.jpg",
         },
         {
+            name: "Khi Em Lớn",
+            singer: "Orange x Hoàng Dũng",
+            path: "./assets/music/Orange x Hoàng Dũng - Khi Em Lớn.mp3",
+            image: "./assets/img/bf798a4864294a2591b372e7626466a0.jpg",
+        },
+        {
             name: "The Nights",
             singer: "Avicii",
             path: "./assets/music/The Nights - Avicii.mp3",
@@ -3555,7 +3603,7 @@ const app = {
             singer: "Spirited Away",
             path: "./assets/music/Inochi no Namae - Spirited Away.mp3",
             image: "./assets/img/SpiritedAway.jpg",
-        },,
+        },
         {
             name: "Take Me Hands",
             singer: "",
@@ -3737,6 +3785,18 @@ const app = {
             image: "./assets/img/nhu1ngrung.jpg",
         },
         {
+            name: "ĐƯA CON ĐI LÀM",
+            singer: "ANH BẰNG ft. CƯƠNG QUÀNG",
+            path: "./assets/music/ANH BẰNG - ĐUA CON ĐI LAM - [feat. CUONG QUANG].mp3",
+            image: "./assets/img/duacondilam.jpg",
+        },
+        {
+            name: "VIÊN ĐÁ NHỎ",
+            singer: "NAM CA SĨ GIẤU MẶT",
+            path: "./assets/music/VIÊN ĐÁ NHỎ - NAM CA SĨ GIẤU MẶT COVER.mp3",
+            image: "./assets/img/viendanho.jpg",
+        },
+        {
             name: "Tệ Thật, Anh Nhớ Em (Live)",
             singer: "Orange",
             path: "./assets/music/Tệ Thật, Anh Nhớ Em (Live) - Orange.mp3",
@@ -3747,30 +3807,6 @@ const app = {
             singer: "Châu thẩm ft. Trần Gia Hoa",
             path: "./assets/music/Mưa rơi xuống cả thế gian - Châu thẩm ft. Trần Gia Hoa.mp3",
             image: "./assets/img/truytimluulydang.jpg",
-        },
-        {
-            name: "VIÊN ĐÁ NHỎ",
-            singer: "NAM CA SĨ GIẤU MẶT",
-            path: "./assets/music/VIÊN ĐÁ NHỎ - NAM CA SĨ GIẤU MẶT COVER.mp3",
-            image: "./assets/img/viendanho.jpg",
-        },
-        {
-            name: "THẾ GIỚI CỦA ANH",
-            singer: "TINH HÀ SAY HI",
-            path: "./assets/music/THẾ GIỚI CỦA ANH - TINH HÀ SAY HI.mp3",
-            image: "./assets/img/thegioicuaanh.jpg",
-        },
-        {
-            name: "LAVIEM",
-            singer: "TINH HÀ SAY HI",
-            path: "./assets/music/LAVIEM - TINH HÀ SAY HI - OFFICIAL VISUALIZER.mp3",
-            image: "./assets/img/artworks-fMaXYJ4hBgZRDrse-FbZyOA-t1080x1080.jpg",
-        },
-        {
-            name: "50 Cuộc Gọi Nhỡ",
-            singer: "Tinh Hà Say Hi",
-            path: "./assets/music/50 CUỘC GỌI NHỠ - TINH HÀ SAY HI.mp3",
-            image: "./assets/img/50cuocgoinho.jpg",
         },
         {
             name: "EM TÔI",
@@ -3791,17 +3827,113 @@ const app = {
             image: "./assets/img/mqdefault15641981651.jpg",
         },
         {
+            name: "THẾ GIỚI CỦA ANH",
+            singer: "TINH HÀ SAY HI",
+            path: "./assets/music/THẾ GIỚI CỦA ANH - TINH HÀ SAY HI.mp3",
+            image: "./assets/img/thegioicuaanh.jpg",
+        },
+        {
+            name: "LAVIEM",
+            singer: "TINH HÀ SAY HI",
+            path: "./assets/music/LAVIEM - TINH HÀ SAY HI - OFFICIAL VISUALIZER.mp3",
+            image: "./assets/img/artworks-fMaXYJ4hBgZRDrse-FbZyOA-t1080x1080.jpg",
+        },
+        {
+            name: "50 Cuộc Gọi Nhỡ",
+            singer: "Tinh Hà Say Hi",
+            path: "./assets/music/50 CUỘC GỌI NHỠ - TINH HÀ SAY HI.mp3",
+            image: "./assets/img/50cuocgoinho.jpg",
+        },
+        {
+            name: "chờ chút...",
+            singer: "CONGB",
+            path: "./assets/music/chờ chút... CONGB - TINH HÀ SAY HI.mp3",
+            image: "./assets/img/chochut.jpg",
+        },
+        {
             name: "EM ƠI VỀ THÔI",
             singer: "LION VUI TƯƠI",
             path: "./assets/music/EM ƠI VỀ THÔI - LION VUI TƯƠI.mp3",
             image: "./assets/img/emoivethoilionvuituoi.jpg",
-        }
+        },
+        {
+            name: "Gặp Lại Năm Ta 60",
+            singer: "Orange",
+            path: "./assets/music/Orange - ' Gặp Lại Năm Ta 60 '.mp3",
+            image: "./assets/img/87aa9ec6639790bf025ee060b23d01d3.jpg",
+        },
+        {
+            name: "MỐI DUYÊN VÀNG",
+            singer: "TUẤN CRY (feat. VÕ THU HÀ) [Prod. DRUM7]",
+            path: "./assets/music/TUẤN CRY - MỐI DUYÊN VÀNG (feat. VÕ THU HÀ) [Prod. DRUM7] Visualizer.mp3",
+            image: "./assets/img/moiduyenvang.jpg",
+        },
+        {
+            name: "Con Người (Cô Độc Nhất Thiên Hà)",
+            singer: "Mer",
+            path: "./assets/music/con người (cô độc nhất thiên hà).mp3",
+            image: "./assets/img/nhanngamer.jpg",
+        },
+        {
+            name: "Đêm Định Mệnh",
+            singer: "Mer",
+            path: "./assets/music/đêm định mệnh.mp3",
+            image: "./assets/img/nhanngamer.jpg",
+        },
+        {
+            name: "Khán Đài Không Anh",
+            singer: "Mer ft. Bích Phương",
+            path: "./assets/music/khán đài không anh.mp3",
+            image: "./assets/img/nhanngamer.jpg",
+        },
+        {
+            name: "Ngưu Lang Chức Nữ",
+            singer: "Mer",
+            path: "./assets/music/Ngưu Lang Chức Nữ.mp3",
+            image: "./assets/img/nhanngamer.jpg",
+        },
+        {
+            name: "Tinh Cầu Vô Cảm",
+            singer: "Mer",
+            path: "./assets/music/tinh cầu vô cảm.mp3",
+            image: "./assets/img/nhanngamer.jpg",
+        },
+        {
+            name: "Bé Con, Sao Hôm Và Sao Mai",
+            singer: "Mer",
+            path: "./assets/music/bé con, sao Hôm và sao Mai.mp3",
+            image: "./assets/img/nhanngamer.jpg",
+        },
+        {
+            name: "Tần Số Tình Yêu",
+            singer: "Mer",
+            path: "./assets/music/tần số tình yêu.mp3",
+            image: "./assets/img/nhanngamer.jpg",
+        },
+        {
+            name: "Phật (the Buddha of my life)",
+            singer: "Mer ft. Khoai Lang Thang",
+            path: "./assets/music/Phật (the Buddha of my life).mp3",
+            image: "./assets/img/nhanngamer.jpg",
+        },
         // {
         //     name: "",
         //     singer: "",
         //     path: "./assets/music/.mp3",
         //     image: "./assets/img/.jpg",
-        // }
+        // },
+        // {
+        //     name: "",
+        //     singer: "",
+        //     path: "./assets/music/.mp3",
+        //     image: "./assets/img/.jpg",
+        // },
+        // {
+        //     name: "",
+        //     singer: "",
+        //     path: "./assets/music/.mp3",
+        //     image: "./assets/img/.jpg",
+        // },
     ],
 
      render() {
@@ -3831,30 +3963,649 @@ const app = {
         });
 
         playlistList.innerHTML = htmls.join("");
+        this.renderAlbums();
+    },
+
+    normalizeSearchText(value) {
+        return value
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLocaleLowerCase()
+            .replace(/đ/g, "d");
+    },
+
+    filterSongs(query) {
+        const normalizedQuery = this.normalizeSearchText(query.trim());
+        let visibleCount = 0;
+
+        $$(".playlist__item").forEach((item) => {
+            const song = this.songs[Number(item.dataset.index)];
+            const searchableText = song
+                ? this.normalizeSearchText(`${song.name} ${song.singer}`)
+                : "";
+            const matches = searchableText.includes(normalizedQuery);
+
+            item.classList.toggle("hidden", !matches);
+            if (matches) visibleCount++;
+        });
+
+        let emptyState = playlistList.querySelector(".no-result");
+        if (visibleCount === 0) {
+            if (!emptyState) {
+                emptyState = document.createElement("li");
+                emptyState.className = "no-result";
+                emptyState.setAttribute("role", "status");
+                playlistList.append(emptyState);
+            }
+            emptyState.textContent = query.trim()
+                ? "Không tìm thấy bài hát phù hợp."
+                : "Chưa có bài hát trong thư viện.";
+        } else if (emptyState) {
+            emptyState.remove();
+        }
+
+        playlistList.dispatchEvent(new Event("scroll"));
+    },
+
+    loadAlbums() {
+        try {
+            const savedAlbums = window.localStorage.getItem(ALBUM_STORAGE_KEY);
+            if (savedAlbums === null) return;
+
+            const parsedAlbums = JSON.parse(savedAlbums);
+            if (!Array.isArray(parsedAlbums)) {
+                throw new Error("Album data must be an array.");
+            }
+
+            const songPaths = new Set(this.songs.map((song) => song.path));
+            let skippedItems = 0;
+            this.albums = parsedAlbums.reduce((albums, album) => {
+                if (
+                    !album ||
+                    typeof album.id !== "string" ||
+                    typeof album.title !== "string" ||
+                    !Array.isArray(album.songPaths)
+                ) {
+                    skippedItems++;
+                    return albums;
+                }
+
+                const validSongPaths = album.songPaths.filter(
+                    (path) => typeof path === "string" && songPaths.has(path)
+                );
+                if (validSongPaths.length !== album.songPaths.length) {
+                    skippedItems++;
+                }
+
+                albums.push({
+                    id: album.id,
+                    title: album.title,
+                    songPaths: [...new Set(validSongPaths)],
+                    coverImage:
+                        typeof album.coverImage === "string"
+                            ? album.coverImage
+                            : "",
+                });
+                return albums;
+            }, []);
+
+            if (skippedItems > 0) {
+                this.albumStorageMessage =
+                    "Một số dữ liệu album không hợp lệ hoặc bài hát không còn tồn tại.";
+            }
+        } catch (error) {
+            this.albumStorageBlocked = true;
+            this.albumStorageMessage =
+                "Không thể đọc dữ liệu album đã lưu. Dữ liệu cũ được giữ nguyên.";
+            console.error("Could not load saved albums.", error);
+        }
+    },
+
+    persistAlbums(albums) {
+        if (this.albumStorageBlocked) {
+            this.albumStorageMessage =
+                "Không thể lưu vì dữ liệu album hiện có không đọc được; dữ liệu cũ được giữ nguyên.";
+            this.renderAlbumStatus();
+            return false;
+        }
+
+        try {
+            window.localStorage.setItem(ALBUM_STORAGE_KEY, JSON.stringify(albums));
+            this.albums = albums;
+            this.albumStorageMessage = "";
+            return true;
+        } catch (error) {
+            this.albumStorageMessage =
+                "Không thể lưu album. Hãy kiểm tra dung lượng hoặc quyền lưu trữ của trình duyệt.";
+            console.error("Could not save albums.", error);
+            this.renderAlbumStatus();
+            return false;
+        }
+    },
+
+    renderAlbumStatus() {
+        const status = $(".album-status");
+        if (status) status.textContent = this.albumStorageMessage;
+    },
+
+    createAlbumId() {
+        return `album-${Date.now().toString(36)}-${Math.random()
+            .toString(36)
+            .slice(2, 10)}`;
+    },
+
+    renderAlbums() {
+        const albumList = $(".playlist__album-list");
+        if (!albumList) return;
+
+        albumList.textContent = "";
+        this.renderAlbumStatus();
+
+        if (this.viewAlbumId) {
+            const album = this.albums.find(
+                (item) => item.id === this.viewAlbumId
+            );
+            if (!album) {
+                this.viewAlbumId = null;
+            } else {
+                const header = document.createElement("div");
+                header.className = "album-detail__header";
+
+                const backButton = document.createElement("button");
+                backButton.className = "album-action";
+                backButton.type = "button";
+                backButton.dataset.albumAction = "back";
+                backButton.textContent = "← Album";
+
+                const title = document.createElement("h4");
+                title.className = "album-detail__title";
+                title.textContent = album.title;
+
+                const editButton = document.createElement("button");
+                editButton.className = "album-action";
+                editButton.type = "button";
+                editButton.dataset.albumAction = "edit";
+                editButton.dataset.albumId = album.id;
+                editButton.textContent = "Sửa";
+
+                const playAlbumButton = document.createElement("button");
+                playAlbumButton.className = "album-action";
+                playAlbumButton.type = "button";
+                playAlbumButton.dataset.albumAction = "play-album";
+                playAlbumButton.dataset.albumId = album.id;
+                playAlbumButton.textContent = "Phát album";
+
+                header.append(backButton, title, playAlbumButton, editButton);
+                albumList.append(header);
+
+                const memberPaths = new Set(album.songPaths);
+                const songs = this.songs.filter((song) =>
+                    memberPaths.has(song.path)
+                );
+
+                if (songs.length === 0) {
+                    const emptyMessage = document.createElement("p");
+                    emptyMessage.className = "album-empty";
+                    emptyMessage.textContent = "Album chưa có bài hát.";
+                    albumList.append(emptyMessage);
+                }
+
+                songs.forEach((song) => {
+                    const row = document.createElement("div");
+                    row.className = "album-song";
+                    row.dataset.songPath = song.path;
+
+                    const image = document.createElement("img");
+                    image.src = song.image;
+                    image.alt = "";
+
+                    const info = document.createElement("div");
+                    info.className = "album-song__info";
+                    const songTitle = document.createElement("strong");
+                    songTitle.textContent = song.name;
+                    const singer = document.createElement("span");
+                    singer.textContent = song.singer;
+                    info.append(songTitle, singer);
+
+                    const playButton = document.createElement("button");
+                    playButton.className = "album-action album-song__play";
+                    playButton.type = "button";
+                    playButton.dataset.albumAction = "play-song";
+                    playButton.dataset.albumId = album.id;
+                    playButton.dataset.songPath = song.path;
+                    playButton.setAttribute("aria-label", `Phát ${song.name}`);
+                    playButton.textContent = "Phát";
+
+                    const removeButton = document.createElement("button");
+                    removeButton.className = "album-action";
+                    removeButton.type = "button";
+                    removeButton.dataset.albumAction = "remove-song";
+                    removeButton.dataset.albumId = album.id;
+                    removeButton.dataset.songPath = song.path;
+                    removeButton.textContent = "Bỏ";
+
+                    row.append(image, info, playButton, removeButton);
+                    albumList.append(row);
+                });
+                if (this.playbackAlbumId === album.id) this.activeSong();
+                return;
+            }
+        }
+
+        if (this.albums.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "album-empty";
+            emptyMessage.textContent = "Chưa có album. Hãy tạo album đầu tiên.";
+            albumList.append(emptyMessage);
+            return;
+        }
+
+        this.albums.forEach((album) => {
+            const card = document.createElement("article");
+            card.className = "album-card";
+
+            const openButton = document.createElement("button");
+            openButton.className = "album-card__open";
+            openButton.type = "button";
+            openButton.dataset.albumAction = "open";
+            openButton.dataset.albumId = album.id;
+
+            const coverSong = this.songs.find(
+                (song) => song.path === album.songPaths[0]
+            );
+            if (album.coverImage || coverSong) {
+                const image = document.createElement("img");
+                image.src = album.coverImage || coverSong.image;
+                image.alt = "";
+                openButton.append(image);
+            }
+
+            const info = document.createElement("span");
+            info.className = "album-card__info";
+            const title = document.createElement("strong");
+            title.textContent = album.title;
+            const count = document.createElement("span");
+            count.textContent = `${album.songPaths.length} bài hát`;
+            info.append(title, count);
+            openButton.append(info);
+
+            const actions = document.createElement("div");
+            actions.className = "album-card__actions";
+            ["edit", "delete"].forEach((action) => {
+                const button = document.createElement("button");
+                button.className = "album-action";
+                button.type = "button";
+                button.dataset.albumAction = action;
+                button.dataset.albumId = album.id;
+                button.textContent = action === "edit" ? "Sửa" : "Xóa";
+                actions.append(button);
+            });
+
+            card.append(openButton, actions);
+            albumList.append(card);
+        });
+    },
+
+    getPlaybackQueue() {
+        if (!this.playbackAlbumId) return this.songs;
+
+        const album = this.albums.find(
+            (item) => item.id === this.playbackAlbumId
+        );
+        if (!album) return this.songs;
+
+        const songsByPath = new Map(
+            this.songs.map((song) => [song.path, song])
+        );
+        return album.songPaths
+            .map((path) => songsByPath.get(path))
+            .filter(Boolean);
+    },
+
+    getPlaybackAlbum() {
+        return (
+            this.albums.find((item) => item.id === this.playbackAlbumId) || null
+        );
+    },
+
+    notifyPlaybackContextChange() {
+        window.dispatchEvent(new Event("playbackcontextchange"));
+    },
+
+    playAlbum(album, songPath = null) {
+        const queue = album.songPaths
+            .map((path) => this.songs.find((song) => song.path === path))
+            .filter(Boolean);
+        if (queue.length === 0) {
+            this.albumStorageMessage = "Album này chưa có bài hát khả dụng.";
+            this.renderAlbumStatus();
+            return;
+        }
+
+        const songIndex = songPath
+            ? queue.findIndex((song) => song.path === songPath)
+            : 0;
+        if (songIndex < 0) {
+            this.albumStorageMessage = "Bài hát không còn trong album này.";
+            this.renderAlbumStatus();
+            return;
+        }
+
+        this.playbackAlbumId = album.id;
+        this.currentIndex = songIndex;
+        songPlayedList.clear();
+        if (this.isRandom) songPlayedList.add(songIndex);
+        this.loadCurrentSong();
+        this.activeSong();
+        this.notifyPlaybackContextChange();
+        audio.play();
+    },
+
+    syncPlaybackQueue(currentSongPath, wasPlaying) {
+        const queue = this.getPlaybackQueue();
+        songPlayedList.clear();
+
+        if (queue.length === 0) {
+            this.switchToLibraryQueue(currentSongPath, wasPlaying);
+            return;
+        }
+
+        const currentIndex = queue.findIndex(
+            (song) => song.path === currentSongPath
+        );
+        if (currentIndex >= 0) {
+            this.currentIndex = currentIndex;
+        } else {
+            this.currentIndex = Math.max(
+                0,
+                Math.min(this.currentIndex, queue.length - 1)
+            );
+            this.loadCurrentSong();
+            if (wasPlaying) audio.play();
+        }
+
+        if (this.isRandom) songPlayedList.add(this.currentIndex);
+        this.activeSong();
+        this.notifyPlaybackContextChange();
+    },
+
+    switchToLibraryQueue(currentSongPath, wasPlaying) {
+        this.playbackAlbumId = null;
+        songPlayedList.clear();
+        const songIndex = this.songs.findIndex(
+            (song) => song.path === currentSongPath
+        );
+        this.currentIndex = songIndex >= 0 ? songIndex : 0;
+        this.loadCurrentSong();
+        if (wasPlaying) audio.play();
+        this.activeSong();
+        this.notifyPlaybackContextChange();
+    },
+
+    openAlbumEditor(album = null) {
+        const dialog = $("#albumDialog");
+        const form = dialog.querySelector(".album-form");
+        const picker = dialog.querySelector(".album-picker__list");
+        const search = $("#albumSongSearch");
+        const titleInput = $("#albumName");
+        const formError = dialog.querySelector(".album-form__error");
+        const selectedPaths = new Set(album ? album.songPaths : []);
+
+        form.reset();
+        formError.textContent = "";
+        picker.textContent = "";
+        dialog.dataset.albumId = album ? album.id : "";
+        dialog.querySelector(".album-dialog__title").textContent = album
+            ? "Sửa album"
+            : "Tạo album";
+        dialog.querySelector(".album-form__save").textContent = album
+            ? "Lưu thay đổi"
+            : "Lưu album";
+        titleInput.value = album ? album.title : "";
+        search.value = "";
+
+        this.songs.forEach((song) => {
+            const label = document.createElement("label");
+            label.className = "album-picker__item";
+            label.dataset.search =
+                `${song.name} ${song.singer}`.toLocaleLowerCase();
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.value = song.path;
+            checkbox.checked = selectedPaths.has(song.path);
+
+            const name = document.createElement("span");
+            name.textContent = `${song.name} — ${song.singer}`;
+            label.append(checkbox, name);
+            picker.append(label);
+        });
+
+        this.updateAlbumPicker();
+        dialog.showModal();
+        titleInput.focus();
+    },
+
+    updateAlbumPicker() {
+        const dialog = $("#albumDialog");
+        const search = $("#albumSongSearch").value.trim().toLocaleLowerCase();
+        const rows = dialog.querySelectorAll(".album-picker__item");
+        const checkedCount = dialog.querySelectorAll(
+            ".album-picker__item input:checked"
+        ).length;
+
+        rows.forEach((row) => {
+            row.hidden = !row.dataset.search.includes(search);
+        });
+        dialog.querySelector(".album-picker__count").textContent =
+            `${checkedCount} bài đã chọn`;
+    },
+
+    handleAlbumEvents() {
+        const dialog = $("#albumDialog");
+
+        $$(".playlist__tab").forEach((tab) => {
+            tab.addEventListener("click", () => {
+                const showAlbums = tab.dataset.view === "albums";
+                $$(".playlist__tab").forEach((item) => {
+                    item.classList.toggle("active", item === tab);
+                });
+                playlistList.hidden = showAlbums;
+                $(".playlist__albums").hidden = !showAlbums;
+                $(".playlist__search-bar").hidden = showAlbums;
+                $(".scroll-to-bottom").hidden = showAlbums;
+                if (showAlbums) this.renderAlbums();
+            });
+        });
+
+        $("#playlistSearch").addEventListener("input", (event) => {
+            this.filterSongs(event.currentTarget.value);
+        });
+
+        $(".playlist__create-album").addEventListener("click", () => {
+            this.openAlbumEditor();
+        });
+
+        $(".playlist__album-list").addEventListener("click", (event) => {
+            const button = event.target.closest("[data-album-action]");
+            if (!button) return;
+
+            const { albumAction, albumId, songPath } = button.dataset;
+            const album = this.albums.find((item) => item.id === albumId);
+            if (albumAction === "open" && album) {
+                this.viewAlbumId = album.id;
+                this.renderAlbums();
+            } else if (albumAction === "play-album" && album) {
+                this.playAlbum(album);
+            } else if (albumAction === "play-song" && album) {
+                this.playAlbum(album, songPath);
+            } else if (albumAction === "edit" && album) {
+                this.openAlbumEditor(album);
+            } else if (albumAction === "back") {
+                this.viewAlbumId = null;
+                this.renderAlbums();
+            } else if (albumAction === "remove-song" && album) {
+                const isActivePlayback = this.playbackAlbumId === album.id;
+                const currentSongPath = isActivePlayback
+                    ? this.currentSong.path
+                    : null;
+                const wasPlaying = isActivePlayback && !audio.paused;
+                const updatedAlbum = {
+                    ...album,
+                    songPaths: album.songPaths.filter(
+                        (path) => path !== songPath
+                    ),
+                };
+                const nextAlbums = this.albums.map((item) =>
+                    item.id === album.id ? updatedAlbum : item
+                );
+                if (this.persistAlbums(nextAlbums)) {
+                    if (isActivePlayback) {
+                        this.syncPlaybackQueue(currentSongPath, wasPlaying);
+                    }
+                    this.renderAlbums();
+                }
+            } else if (albumAction === "delete" && album) {
+                if (!window.confirm(`Xóa album "${album.title}"?`)) return;
+                const isActivePlayback = this.playbackAlbumId === album.id;
+                const currentSongPath = isActivePlayback
+                    ? this.currentSong.path
+                    : null;
+                const wasPlaying = isActivePlayback && !audio.paused;
+                const nextAlbums = this.albums.filter(
+                    (item) => item.id !== album.id
+                );
+                if (this.persistAlbums(nextAlbums)) {
+                    if (isActivePlayback) {
+                        this.switchToLibraryQueue(
+                            currentSongPath,
+                            wasPlaying
+                        );
+                    }
+                    if (this.viewAlbumId === album.id) this.viewAlbumId = null;
+                    this.renderAlbums();
+                }
+            }
+        });
+
+        $("#albumSongSearch").addEventListener("input", () => {
+            this.updateAlbumPicker();
+        });
+        $("#albumSongSearch").addEventListener("keydown", (event) => {
+            if (event.key === "Enter") event.preventDefault();
+        });
+        dialog
+            .querySelector(".album-picker__list")
+            .addEventListener("change", () => this.updateAlbumPicker());
+
+        dialog
+            .querySelector(".album-dialog__close")
+            .addEventListener("click", () => dialog.close());
+        dialog
+            .querySelector(".album-form__cancel")
+            .addEventListener("click", () => dialog.close());
+
+        dialog
+            .querySelector(".album-form")
+            .addEventListener("submit", (event) => {
+                event.preventDefault();
+                const title = $("#albumName").value.trim();
+                const formError = dialog.querySelector(".album-form__error");
+                const albumId = dialog.dataset.albumId;
+                const selectedSongPaths = [
+                    ...dialog.querySelectorAll(
+                        ".album-picker__item input:checked"
+                    ),
+                ].map((checkbox) => checkbox.value);
+
+                if (!title) {
+                    formError.textContent = "Hãy nhập tên album.";
+                    return;
+                }
+                if (selectedSongPaths.length === 0) {
+                    formError.textContent =
+                        "Hãy chọn ít nhất một bài hát cho album.";
+                    return;
+                }
+                if (
+                    this.albums.some(
+                        (album) =>
+                            album.id !== albumId &&
+                            album.title.toLocaleLowerCase() ===
+                                title.toLocaleLowerCase()
+                    )
+                ) {
+                    formError.textContent = "Tên album này đã được sử dụng.";
+                    return;
+                }
+
+                const firstSong = this.songs.find(
+                    (song) => song.path === selectedSongPaths[0]
+                );
+                const updatedAlbum = {
+                    id: albumId || this.createAlbumId(),
+                    title,
+                    songPaths: [...new Set(selectedSongPaths)],
+                    coverImage: firstSong ? firstSong.image : "",
+                };
+                const nextAlbums = albumId
+                    ? this.albums.map((album) =>
+                          album.id === albumId ? updatedAlbum : album
+                      )
+                    : [...this.albums, updatedAlbum];
+                const isActivePlayback =
+                    this.playbackAlbumId === updatedAlbum.id;
+                const currentSongPath = isActivePlayback
+                    ? this.currentSong.path
+                    : null;
+                const wasPlaying = isActivePlayback && !audio.paused;
+
+                if (!this.persistAlbums(nextAlbums)) {
+                    formError.textContent = this.albumStorageMessage;
+                    return;
+                }
+                if (isActivePlayback) {
+                    this.syncPlaybackQueue(currentSongPath, wasPlaying);
+                }
+                this.viewAlbumId = updatedAlbum.id;
+                this.renderAlbums();
+                dialog.close();
+            });
     },
 
     activeSong() {
         const songs = $$(".playlist__item");
         const musicWaves = $$(".music-waves");
+        const currentSong = this.currentSong;
         songs.forEach((song, index) => {
-            if (index === this.currentIndex) {
-                song.classList.add("active");
-                musicWaves[index].classList.add("active");
+            const isActive =
+                !this.playbackAlbumId && index === this.currentIndex;
+            song.classList.toggle("active", isActive);
+            if (musicWaves[index]) {
+                musicWaves[index].classList.toggle("active", isActive);
+            }
+            if (isActive && !song.classList.contains("hidden")) {
                 song.scrollIntoView({
                     behavior: "smooth",
                     block: "center",
                     inline: "center",
                 });
-            } else {
-                song.classList.remove("active");
-                musicWaves[index].classList.remove("active");
             }
+        });
+
+        $$(".album-song").forEach((song) => {
+            const isActive =
+                this.playbackAlbumId === this.viewAlbumId &&
+                this.playbackAlbumId !== null &&
+                currentSong &&
+                song.dataset.songPath === currentSong.path;
+            song.classList.toggle("active", Boolean(isActive));
         });
     },
 
     defineProperties() {
         Object.defineProperty(this, "currentSong", {
-            get: () => this.songs[this.currentIndex],
+            get: () => this.getPlaybackQueue()[this.currentIndex],
         });
     },
 
@@ -3866,10 +4617,15 @@ const app = {
 
     loadCurrentSong() {
         const _this = this;
-        songName.textContent = this.currentSong.name;
-        singerName.textContent = this.currentSong.singer;
-        cdImg.src = this.currentSong.image;
-        audio.src = this.currentSong.path;
+        const song = this.currentSong;
+        if (!song) {
+            throw new Error("Cannot load a song from an empty playback queue.");
+        }
+
+        songName.textContent = song.name;
+        singerName.textContent = song.singer;
+        cdImg.src = song.image;
+        audio.src = song.path;
         audio.volume = this.currentVolume;
 
         audio.onloadedmetadata = function () {
@@ -3883,8 +4639,13 @@ const app = {
     },
 
     nextSong() {
+        const queue = this.getPlaybackQueue();
+        if (queue.length === 0) {
+            throw new Error("Cannot advance an empty playback queue.");
+        }
+
         this.currentIndex++;
-        if (this.currentIndex >= this.songs.length) {
+        if (this.currentIndex >= queue.length) {
             this.currentIndex = 0;
         }
         this.loadCurrentSong();
@@ -3892,26 +4653,50 @@ const app = {
     },
 
     prevSong() {
+        const queue = this.getPlaybackQueue();
+        if (queue.length === 0) {
+            throw new Error("Cannot go back in an empty playback queue.");
+        }
+
         this.currentIndex--;
         if (this.currentIndex < 0) {
-            this.currentIndex = this.songs.length - 1;
+            this.currentIndex = queue.length - 1;
         }
         this.loadCurrentSong();
         this.activeSong();
     },
 
     randomSong() {
-        let newIndex;
-        do {
-            newIndex = Math.floor(Math.random() * this.songs.length);
-        } while (songPlayedList.has(newIndex));
+        const queue = this.getPlaybackQueue();
+        if (queue.length === 0) {
+            throw new Error("Cannot shuffle an empty playback queue.");
+        }
+        if (queue.length === 1) {
+            this.currentIndex = 0;
+            this.activeSong();
+            return;
+        }
+
+        let availableIndexes = queue
+            .map((_, index) => index)
+            .filter(
+                (index) =>
+                    index !== this.currentIndex && !songPlayedList.has(index)
+            );
+        if (availableIndexes.length === 0) {
+            songPlayedList.clear();
+            availableIndexes = queue
+                .map((_, index) => index)
+                .filter((index) => index !== this.currentIndex);
+        }
+
+        const newIndex =
+            availableIndexes[
+                Math.floor(Math.random() * availableIndexes.length)
+            ];
         this.currentIndex = newIndex;
         this.loadCurrentSong();
         songPlayedList.add(newIndex);
-        if (songPlayedList.size === this.songs.length) {
-            songPlayedList.clear();
-            audio.play();
-        }
         this.activeSong();
     },
 
@@ -4002,6 +4787,8 @@ const app = {
         // Xử lý random songs
         btnRandom.onclick = function () {
             _this.isRandom = !_this.isRandom;
+            songPlayedList.clear();
+            if (_this.isRandom) songPlayedList.add(_this.currentIndex);
             btnRandom.classList.toggle("active", _this.isRandom);
         };
 
@@ -4036,7 +4823,12 @@ const app = {
         playlistList.onclick = function (e) {
             const songNode = e.target.closest(".playlist__item:not(.active)");
             if (songNode) {
+                _this.playbackAlbumId = null;
+                songPlayedList.clear();
                 _this.currentIndex = Number(songNode.dataset.index);
+                if (_this.isRandom) {
+                    songPlayedList.add(_this.currentIndex);
+                }
                 _this.loadCurrentSong();
                 _this.activeSong();
                 audio.play();
@@ -4111,6 +4903,8 @@ const app = {
 
         //Lắng nghe / xử lý các sự kiện (DOM events)
         this.handleEvents();
+        this.loadAlbums();
+        this.handleAlbumEvents();
 
         // Tải thông tin bài hát đầu tiên vào UI khi chạy ứng dụng
         this.loadCurrentSong();
@@ -4219,6 +5013,8 @@ setTimeout(() => {
     // Click Shuffle
     btnShuffle.onclick = () => {
         app.isRandom = !app.isRandom;
+        songPlayedList.clear();
+        if (app.isRandom) songPlayedList.add(app.currentIndex);
         // Tắt repeat one nếu bật shuffle
         if (app.isRandom && repeatMode === 2) {
             repeatMode = 0;
@@ -4233,7 +5029,7 @@ setTimeout(() => {
             audio.play();
         } else if (repeatMode === 1 || app.isRandom) {
             btnNext.click(); // Dùng click để kích hoạt logic next/random
-        } else if (app.currentIndex === app.songs.length - 1) {
+        } else if (app.currentIndex === app.getPlaybackQueue().length - 1) {
             audio.pause();
         } else {
             btnNext.click();
@@ -4354,14 +5150,15 @@ window.addEventListener('DOMContentLoaded', () => {
     // MEDIA SESSION
     function updateMediaSession() {
         if (!('mediaSession' in navigator)) return;
-        const song = app.songs[app.currentIndex];
+        const song = app.currentSong;
         if (!song) return;
+        const album = app.getPlaybackAlbum();
 
         // Metadata
         navigator.mediaSession.metadata = new MediaMetadata({
             title: song.name || 'Đang phát',
             artist: song.singer || 'Music Player',
-            album: 'My Playlist',
+            album: album ? album.title : 'My Playlist',
 
             artwork: [
                 {
@@ -4448,7 +5245,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
     // NOW PLAYING
     function updateNowPlayingScreen() {
-        const song = app.songs[app.currentIndex];
+        const song = app.currentSong;
         if (!song) return;
 
         // Thumb
@@ -4486,6 +5283,11 @@ window.addEventListener('DOMContentLoaded', () => {
 
     audio.addEventListener('loadedmetadata', () => {
         updateMediaSession();
+    });
+
+    window.addEventListener('playbackcontextchange', () => {
+        updateMediaSession();
+        updateNowPlayingScreen();
     });
 
     audio.addEventListener('timeupdate', () => {
